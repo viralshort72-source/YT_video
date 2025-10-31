@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        .logo-icon {
+            font-size: 32px;
+            margin-right: 10px;
+            color: #ff4b2b;
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .nav {
+            margin-left: auto;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        .nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .main-content {
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        .download-box {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .box-header {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .box-header h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .input-section {
+            padding: 25px;
+            background-color: #f9f9f9;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .url-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .url-input:focus {
+            border-color: #ff4b2b;
+        }
+        
+        .paste-btn {
+            background: #ff4b8b;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .paste-btn:hover {
+            background: #ff416c;
+        }
+        
+        .fetch-btn {
+            background: #4caf50;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .fetch-btn:hover {
+            background: #388e3c;
+        }
+        
+        .video-preview {
+            padding: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .video-preview.active {
+            display: block;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            background-color: #eee;
+            border-radius: 8px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .video-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .download-options {
+            margin: 20px 0;
+        }
+        
+        .quality-option {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: #f5f5f5;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        .quality-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .download-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .download-btn:hover {
+            background: #388e3c;
+        }
+        
+        .privacy-policy {
+            text-align: center;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+        
+        .privacy-policy a {
+            color: #ff4b2b;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .privacy-policy a:hover {
+            text-decoration: underline;
+            color: #ff416c;
+        }
+        
+        .sidebar {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            color: #ff4b2b;
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .note-box {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .note-box h3 {
+            color: #ff4b2b;
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .note-content {
+            line-height: 1.6;
+        }
+        
+        .note-content p {
+            margin-bottom: 15px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            margin-top: auto;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+            }
+            
+            .logo {
+                margin-right: 0;
+                margin-bottom: 15px;
+                justify-content: center;
+            }
+            
+            .nav {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .url-input {
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .paste-btn {
+                border-radius: 8px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fab fa-youtube"></i>
+            </div>
+            <div class="logo-text">YouTube Video Downloader</div>
+        </div>
+        <div class="nav">
+            <a href="#"><i class="fas fa-home"></i> Home</a>
+            <a href="#"><i class="fas fa-download"></i> Download</a>
+            <a href="#"><i class="fas fa-info-circle"></i> About</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="main-content">
+            <div class="download-box">
+                <div class="box-header">
+                    <h2><i class="fab fa-youtube"></i> YouTube Video Downloader</h2>
+                    <p>Download videos in any format and quality</p>
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-group">
+                        <input type="text" class="url-input" id="videoUrl" placeholder="Paste YouTube video link here">
+                        <button class="paste-btn" id="pasteBtn"><i class="fas fa-paste"></i> Paste</button>
+                    </div>
+                    <button class="fetch-btn" id="fetchBtn"><i class="fas fa-download"></i> Fetch Video</button>
+                </div>
+                
+                <div class="video-preview" id="videoPreview">
+                    <div class="video-placeholder">
+                        <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" alt="Video thumbnail" id="videoThumb">
+                    </div>
+                    <div class="video-title" id="videoTitle">How to Download YouTube Videos - Tutorial</div>
+                    
+                    <div class="download-options">
+                        <div class="quality-option">
+                            <span>1080p (MP4)</span>
+                            <button class="download-btn"><i class="fas fa-download"></i> Download</button>
+                        </div>
+                        <div class="quality-option">
+                            <span>720p (MP4)</span>
+                            <button class="download-btn"><i class="fas fa-download"></i> Download</button>
+                        </div>
+                        <div class="quality-option">
+                            <span>480p (MP4)</span>
+                            <button class="download-btn"><i class="fas fa-download"></i> Download</button>
+                        </div>
+                        <div class="quality-option">
+                            <span>360p (MP4)</span>
+                            <button class="download-btn"><i class="fas fa-download"></i> Download</button>
+                        </div>
+                        <div class="quality-option">
+                            <span>180p (MP4)</span>
+                            <button class="download-btn"><i class="fas fa-download"></i> Download</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="privacy-policy">
+                    <p>By using this service, you agree to our <a href="#">Privacy Policy</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="instructions">
+                <h3><i class="fas fa-list-ol"></i> How to Download Videos</h3>
+                <ol>
+                    <li>YouTube पर जाकर वह वीडियो चुनें जिसे आप डाउनलोड करना चाहते हैं</li>
+                    <li>वीडियो के नीचे "Share" बटन पर क्लिक करें</li>
+                    <li>"Copy Link" विकल्प चुनें</li>
+                    <li>ऊपर दिए गए बॉक्स में लिंक पेस्ट करने के लिए "Paste" बटन पर क्लिक करें</li>
+                    <li>"Fetch Video" बटन पर क्लिक करें</li>
+                    <li>अपनी पसंद की क्वालिटी चुनें और "Download" बटन पर क्लिक करें</li>
+                    <li>डाउनलोड पूरा होने के बाद वीडियो आपके गैलरी में सेव हो जाएगा</li>
+                </ol>
+            </div>
+            
+            <div class="note-box">
+                <h3><i class="fas fa-sticky-note"></i> About This App</h3>
+                <div class="note-content">
+                    <p>यह YouTube Video Downloader ऐप आपको YouTube से वीडियो डाउनलोड करने की सुविधा प्रदान करता है। आप 180p, 360p, 480p, 720p, और 1080p सहित विभिन्न क्वालिटी में वीडियो डाउनलोड कर सकते हैं।</p>
+                    
+                    <p>KGF (क्रिएटिव ग्लोबल फाउंडेशन) इस ऐप को बनाने और मेंटेन करने का काम करती है। हमारा उद्देश्य उपयोगकर्ताओं को बिना ADS के बेहतरीन सर्विस प्रदान करना है।</p>
+                    
+                    <p>यह ऐप पूरी तरह से मुफ्त है और आसानी से इस्तेमाल किया जा सकता है। बस वीडियो लिंक कॉपी करें, हमारे ऐप में पेस्ट करें, और अपनी मनचाही क्वालिटी में डाउनलोड करें।</p>
+                    
+                    <p>हमारी टीम लगातार इस ऐप को इम्प्रूव करने पर काम कर रही है ताकि आपको बेहतरीन अनुभव मिल सके। आपके सुझावों का हमेशा स्वागत है!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2023 YouTube Video Downloader | KGF Foundation | All rights reserved</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pasteBtn = document.getElementById('pasteBtn');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const videoUrl = document.getElementById('videoUrl');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoThumb = document.getElementById('videoThumb');
+            const videoTitle = document.getElementById('videoTitle');
+            
+            // Paste button functionality
+            pasteBtn.addEventListener('click', async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    videoUrl.value = text;
+                } catch (err) {
+                    alert('Failed to read from clipboard. Please paste manually.');
+                }
+            });
+            
+            // Fetch video button functionality
+            fetchBtn.addEventListener('click', function() {
+                if (videoUrl.value.trim() === '') {
+                    alert('Please enter a YouTube URL');
+                    return;
+                }
+                
+                // Simple validation for YouTube URL
+                if (!videoUrl.value.includes('youtube.com/') && !videoUrl.value.includes('youtu.be/')) {
+                    alert('Please enter a valid YouTube URL');
+                    return;
+                }
+                
+                // Extract video ID from URL
+                let videoId = '';
+                if (videoUrl.value.includes('youtube.com')) {
+                    videoId = videoUrl.value.split('v=')[1];
+                    const ampersandPosition = videoId.indexOf('&');
+                    if (ampersandPosition !== -1) {
+                        videoId = videoId.substring(0, ampersandPosition);
+                    }
+                } else if (videoUrl.value.includes('youtu.be')) {
+                    videoId = videoUrl.value.split('/').pop();
+                }
+                
+                if (videoId) {
+                    // Update thumbnail
+                    videoThumb.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+                    
+                    // In a real app, we would fetch video title from an API
+                    videoTitle.textContent = "Sample Video Title";
+                    
+                    // Show video preview section
+                    videoPreview.classList.add('active');
+                } else {
+                    alert('Could not extract video ID from the URL');
+                }
+            });
+            
+            // Download buttons functionality
+            const downloadBtns = document.querySelectorAll('.download-btn');
+            downloadBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('In a real application, this would download the video. This is a frontend demo only.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
